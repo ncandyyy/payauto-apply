@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>정보 입력</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --blue: #3182f6;
+      --blue-dark: #1b64da;
+      --blue-light: #e8f3ff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --hint: #8b95a1;
+      --line: #e5e8eb;
+      --bg: #f2f4f6;
+      --input: #f9fafb;
+      --error: #f04452;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg); }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: #fff;
+      padding: 56px 24px 120px;
+      position: relative;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-light); color: var(--blue);
+      font-size: 13px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; margin-bottom: 16px;
+    }
+    h1 { font-size: 26px; font-weight: 700; line-height: 1.4; letter-spacing: -0.5px; }
+    .desc { margin-top: 8px; font-size: 15px; color: var(--sub); line-height: 1.5; }
+
+    form { margin-top: 40px; display: flex; flex-direction: column; gap: 28px; }
+    .field label {
+      display: block; font-size: 14px; font-weight: 600; color: var(--sub);
+      margin-bottom: 8px; transition: color .2s;
+    }
+    .field:focus-within label { color: var(--blue); }
+    .field input {
+      width: 100%; height: 56px; padding: 0 16px;
+      font: inherit; font-size: 17px; font-weight: 500; color: var(--text);
+      background: var(--input); border: 1.5px solid transparent; border-radius: 14px;
+      outline: none; transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+    .field input::placeholder { color: #b0b8c1; font-weight: 400; }
+    .field input:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(49,130,246,.12); }
+    .field.invalid input { border-color: var(--error); background: #fff; }
+    .field.invalid label { color: var(--error); }
+    .err { display: none; margin-top: 6px; font-size: 13px; color: var(--error); }
+    .field.invalid .err { display: block; }
+
+    .split { display: flex; align-items: center; gap: 10px; }
+    .split input:first-child { flex: 6; }
+    .split input:last-child { flex: 7; }
+    .split .dash { color: var(--hint); font-size: 18px; font-weight: 600; }
+
+    .agree {
+      display: flex; align-items: flex-start; gap: 12px; padding: 16px;
+      background: var(--input); border-radius: 14px; cursor: pointer; user-select: none;
+    }
+    .agree input { display: none; }
+    .check {
+      flex: none; width: 24px; height: 24px; border-radius: 50%;
+      background: #d1d6db; display: grid; place-items: center; transition: background .2s;
+    }
+    .check svg { width: 14px; height: 14px; }
+    .agree input:checked + .check { background: var(--blue); }
+    .agree-text { font-size: 14px; line-height: 1.5; color: var(--sub); }
+    .agree-text b { color: var(--text); font-weight: 600; }
+    .agree.invalid { box-shadow: inset 0 0 0 1.5px var(--error); }
+
+    .bottom {
+      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 100%; max-width: 480px; padding: 12px 24px 24px;
+      background: linear-gradient(to top, #fff 75%, rgba(255,255,255,0));
+    }
+    .btn {
+      width: 100%; height: 56px; border: 0; border-radius: 16px;
+      background: var(--blue); color: #fff; font: inherit; font-size: 17px; font-weight: 600;
+      cursor: pointer; transition: background .15s, transform .1s, opacity .2s;
+    }
+    .btn:hover { background: var(--blue-dark); }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .4; cursor: default; transform: none; background: var(--blue); }
+    .spinner {
+      display: inline-block; width: 20px; height: 20px; vertical-align: middle;
+      border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 완료 화면 */
+    .done {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; min-height: calc(100vh - 176px);
+    }
+    .done.show { display: flex; animation: up .4s ease; }
+    .done-icon {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--blue);
+      display: grid; place-items: center; margin-bottom: 24px;
+      animation: pop .45s cubic-bezier(.2,1.4,.4,1);
+    }
+    .done-icon svg { width: 36px; height: 36px; }
+    .done h2 { font-size: 24px; font-weight: 700; }
+    .done p { margin-top: 8px; color: var(--sub); font-size: 15px; }
+    @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px);
+      background: rgba(25,31,40,.92); color: #fff; font-size: 14px;
+      padding: 12px 18px; border-radius: 12px; opacity: 0; pointer-events: none;
+      transition: opacity .25s, transform .25s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="formView">
+      <span class="badge">● 간편 신청</span>
+      <h1>신청 정보를<br />입력해 주세요</h1>
+      <p class="desc">입력하신 정보는 안전하게 전송돼요.</p>
+
+      <form id="form" novalidate autocomplete="off">
+        <div class="field" id="f-name">
+          <label for="name">이름</label>
+          <input id="name" name="name" type="text" placeholder="홍길동" maxlength="20" />
+          <p class="err">이름을 입력해 주세요</p>
+        </div>
+
+        <div class="field" id="f-phone">
+          <label for="phone">전화번호</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" />
+          <p class="err">올바른 전화번호를 입력해 주세요</p>
+        </div>
+
+        <div class="field" id="f-num1">
+          <label for="num1a">번호1</label>
+          <div class="split">
+            <input id="num1a" type="tel" inputmode="numeric" placeholder="숫자 6자리" maxlength="6" />
+            <span class="dash">-</span>
+            <input id="num1b" type="password" inputmode="numeric" placeholder="숫자 7자리" maxlength="7" />
+          </div>
+          <p class="err">앞 6자리, 뒤 7자리 숫자를 입력해 주세요</p>
+        </div>
+
+        <div class="field" id="f-num2">
+          <label for="num2">번호2</label>
+          <input id="num2" name="num2" type="text" inputmode="numeric" placeholder="번호를 입력해 주세요" maxlength="30" />
+          <p class="err">번호2를 입력해 주세요</p>
+        </div>
+
+        <label class="agree" id="f-agree">
+          <input type="checkbox" id="agree" />
+          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="agree-text"><b>[필수] 개인정보 수집·이용에 동의합니다</b><br />수집 항목: 이름, 전화번호, 번호1, 번호2 · 목적: 신청 처리</span>
+        </label>
+      </form>
+    </section>
+
+    <section class="done" id="doneView">
+      <div class="done-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>신청이 완료됐어요</h2>
+      <p>확인 후 빠르게 연락드릴게요.</p>
+    </section>
+  </main>
+
+  <div class="bottom"><button class="btn" id="submit" type="button" disabled>확인</button></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ▼▼▼ Google Apps Script 웹 앱 배포 후 받은 URL을 여기에 붙여넣으세요 ▼▼▼
+    const SCRIPT_URL = "https://script.google.com/macros/s/여기에_배포_ID/exec";
+
+    const $ = (id) => document.getElementById(id);
+    const onlyNum = (v) => v.replace(/\D/g, "");
+
+    // 전화번호 자동 하이픈
+    $("phone").addEventListener("input", (e) => {
+      const d = onlyNum(e.target.value).slice(0, 11);
+      e.target.value = d.length < 4 ? d
+        : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}`
+        : `${d.slice(0,3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+    });
+
+    // 번호1: 숫자만, 6자리 채우면 뒤칸으로 이동
+    $("num1a").addEventListener("input", (e) => {
+      e.target.value = onlyNum(e.target.value).slice(0, 6);
+      if (e.target.value.length === 6) $("num1b").focus();
+    });
+    $("num1b").addEventListener("input", (e) => { e.target.value = onlyNum(e.target.value).slice(0, 7); });
+    $("num1b").addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !e.target.value) $("num1a").focus();
+    });
+    $("num2").addEventListener("input", (e) => { e.target.value = onlyNum(e.target.value); });
+
+    const rules = {
+      "f-name":  () => $("name").value.trim().length > 0,
+      "f-phone": () => /^01[016789]\d{7,8}$/.test(onlyNum($("phone").value)),
+      "f-num1":  () => /^\d{6}$/.test($("num1a").value) && /^\d{7}$/.test($("num1b").value),
+      "f-num2":  () => $("num2").value.trim().length > 0,
+      "f-agree": () => $("agree").checked,
+    };
+
+    function refresh() {
+      $("submit").disabled = !Object.values(rules).every((fn) => fn());
+    }
+    document.querySelectorAll("input").forEach((el) => {
+      el.addEventListener("input", refresh);
+      el.addEventListener("change", refresh);
+      el.addEventListener("blur", () => {
+        const box = el.closest(".field");
+        if (box && rules[box.id]) box.classList.toggle("invalid", !rules[box.id]() && el.value !== "");
+      });
+      el.addEventListener("focus", () => el.closest(".field")?.classList.remove("invalid"));
+    });
+    $("agree").addEventListener("change", () => $("f-agree").classList.remove("invalid"));
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    $("submit").addEventListener("click", async () => {
+      let ok = true;
+      for (const [id, fn] of Object.entries(rules)) {
+        const valid = fn();
+        $(id).classList.toggle("invalid", !valid);
+        if (!valid) ok = false;
+      }
+      if (!ok) return toast("입력 내용을 확인해 주세요");
+
+      const btn = $("submit");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+
+      const payload = {
+        name: $("name").value.trim(),
+        phone: $("phone").value,
+        num1: `${$("num1a").value}-${$("num1b").value}`,
+        num2: $("num2").value.trim(),
+      };
+
+      try {
+        // text/plain 으로 보내면 CORS preflight 없이 Apps Script로 전송됩니다.
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        $("formView").style.display = "none";
+        $("doneView").classList.add("show");
+        btn.textContent = "닫기";
+        btn.disabled = false;
+        btn.onclick = () => location.reload();
+      } catch (err) {
+        toast("전송에 실패했어요. 잠시 후 다시 시도해 주세요");
+        btn.textContent = "확인";
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
