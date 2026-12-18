@@ -268,19 +268,19 @@
       };
 
       try {
-        // text/plain 으로 보내면 CORS preflight 없이 Apps Script로 전송됩니다.
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-        });
-        $("formView").style.display = "none";
-        $("doneView").classList.add("show");
-        btn.textContent = "닫기";
-        btn.disabled = false;
-        btn.onclick = () => location.reload();
-      } catch (err) {
+  // text/plain 으로 보내면 CORS preflight 없이 Apps Script로 전송됩니다.
+  await fetch("https://script.google.com/macros/s/AKfycby7XMB3lGiz7ox-CSJ7bLbUhT1qNwCbz_W09ZpnduF1W0uA4RS-LqHYylm1_Tf0JoZC/exec", {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...payload, form: "customerInfo" })
+  });
+  $("formView").style.display = "none";
+  $("doneView").classList.add("show");
+  btn.textContent = "닫기";
+  btn.disabled = false;
+  btn.onclick = () => location.reload();
+} catch (err) {
         toast("전송에 실패했어요. 잠시 후 다시 시도해 주세요");
         btn.textContent = "확인";
         btn.disabled = false;
