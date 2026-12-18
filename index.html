@@ -248,6 +248,8 @@
     }
 
     $("submit").addEventListener("click", async () => {
+      // 이미 전송을 마쳤다면 "닫기" = 새로고침만 (중복 전송 방지)
+      if ($("submit").dataset.done) { location.reload(); return; }
       let ok = true;
       for (const [id, fn] of Object.entries(rules)) {
         const valid = fn();
@@ -279,7 +281,7 @@
   $("doneView").classList.add("show");
   btn.textContent = "닫기";
   btn.disabled = false;
-  btn.onclick = () => location.reload();
+  btn.dataset.done = "1";
 } catch (err) {
         toast("전송에 실패했어요. 잠시 후 다시 시도해 주세요");
         btn.textContent = "확인";
