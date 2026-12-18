@@ -57,7 +57,7 @@
       padding: 6px 10px; border-radius: 8px;
     }
     h1 { font-size: 26px; font-weight: 700; line-height: 1.4; letter-spacing: -0.5px; }
-    .desc { margin-top: 8px; font-size: 15px; color: var(--sub); line-height: 1.5; }
+    .desc { margin-top: 8px; font-size: 15px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
 
     form { margin-top: 40px; display: flex; flex-direction: column; gap: 28px; }
     .field label {
@@ -83,10 +83,93 @@
     .split input:last-child { flex: 7; }
     .split .dash { color: var(--hint); font-size: 18px; font-weight: 600; }
 
-    .agree {
-      display: flex; align-items: flex-start; gap: 12px; padding: 16px;
-      background: var(--input); border-radius: 14px; cursor: pointer; user-select: none;
+    .help { margin-top: 8px; font-size: 13px; color: var(--hint); line-height: 1.5; }
+    .field.invalid .help { display: none; }
+
+    /* 계좌: 은행 선택 + 번호 */
+    .acct { display: flex; gap: 8px; }
+    .acct input { flex: 1 1 140px; min-width: 140px; }
+    .bank-btn {
+      flex: 0 1 auto; min-width: 120px; height: 56px; padding: 0 10px 0 12px;
+      display: flex; align-items: center; gap: 8px;
+      font: inherit; font-size: 15px; font-weight: 500; color: #b0b8c1; letter-spacing: -.3px;
+      background: var(--input); border: 1.5px solid transparent; border-radius: 14px;
+      cursor: pointer; transition: border-color .2s, background .2s; text-align: left;
     }
+    .bank-btn.picked { color: var(--text); }
+    .bank-btn:focus-visible { outline: none; border-color: var(--blue); background: #fff; }
+    .bank-btn img { width: 22px; height: 22px; object-fit: contain; flex: none; }
+    .bank-btn span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bank-btn .chev { width: 16px; height: 16px; flex: none; color: var(--hint); }
+    .field.invalid .bank-btn:not(.picked) { border-color: var(--error); background: #fff; }
+
+    /* 바텀시트 */
+    .sheet-dim {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none;
+      transition: opacity .25s; z-index: 20;
+    }
+    .sheet-dim.show { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: fixed; left: 50%; bottom: 0; z-index: 21;
+      width: 100%; max-width: 480px; height: 86vh; height: 86dvh;
+      background: #fff; border-radius: 24px 24px 0 0;
+      transform: translate(-50%, 100%); transition: transform .32s cubic-bezier(.2,.9,.3,1);
+      display: flex; flex-direction: column;
+    }
+    .sheet.show { transform: translate(-50%, 0); }
+    .sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: #d1d6db; margin: 10px auto 0; flex: none; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 14px; }
+    .sheet-head h3 { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+    .sheet-close { width: 36px; height: 36px; border: 0; background: none; color: var(--sub); cursor: pointer; border-radius: 10px; display: grid; place-items: center; }
+    .sheet-close svg { width: 22px; height: 22px; }
+    .sheet-search {
+      margin: 0 24px; height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 8px;
+      background: var(--bg); border-radius: 12px; color: var(--hint);
+    }
+    .sheet-search svg { width: 20px; height: 20px; flex: none; }
+    .sheet-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 16px; color: var(--text); }
+    .sheet-search input::placeholder { color: #b0b8c1; }
+    .sheet-search input::-webkit-search-cancel-button { display: none; }
+    .tabs { display: flex; gap: 20px; padding: 0 24px; margin-top: 14px; border-bottom: 1px solid var(--line); flex: none; }
+    .tab {
+      border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--hint);
+      padding: 10px 2px 12px; cursor: pointer; position: relative;
+    }
+    .tab.on { color: var(--text); }
+    .tab.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); border-radius: 1px; }
+    .tabs.hidden { display: none; }
+    .sheet-body { flex: 1; overflow-y: auto; padding: 16px 20px 32px; -webkit-overflow-scrolling: touch; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-label { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--hint); margin: 8px 4px 0; }
+    .grid-label:first-child { margin-top: 0; }
+    .bank-item {
+      height: 88px; border: 0; border-radius: 14px; background: var(--input); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      font: inherit; font-size: 14px; font-weight: 500; color: var(--text); padding: 0 4px;
+      transition: background .15s, transform .1s;
+    }
+    .bank-item:hover { background: #f2f4f6; }
+    .bank-item:active { transform: scale(.96); }
+    .bank-item.sel { background: var(--blue-light); box-shadow: inset 0 0 0 1.5px var(--blue); }
+    .bank-item img { width: 28px; height: 28px; object-fit: contain; }
+    .bank-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; letter-spacing: -.3px; }
+    .empty { text-align: center; color: var(--hint); font-size: 15px; padding: 48px 0; }
+    body.lock { overflow: hidden; }
+
+    /* 개인정보 동의 */
+    .agree-box { background: var(--input); border-radius: 14px; padding: 16px; }
+    .agree-box.invalid { box-shadow: inset 0 0 0 1.5px var(--error); }
+    .agree {
+      display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none;
+    }
+    .agree-title { font-size: 15px; font-weight: 600; color: var(--text); }
+    .terms {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+      font-size: 13px; line-height: 1.6; color: var(--sub); word-break: keep-all;
+    }
+    .terms dt { font-weight: 600; color: #4e5968; margin-top: 10px; }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd b { color: var(--blue); font-weight: 600; }
     .agree input { display: none; }
     .check {
       flex: none; width: 24px; height: 24px; border-radius: 50%;
@@ -94,9 +177,6 @@
     }
     .check svg { width: 14px; height: 14px; }
     .agree input:checked + .check { background: var(--blue); }
-    .agree-text { font-size: 14px; line-height: 1.5; color: var(--sub); }
-    .agree-text b { color: var(--text); font-weight: 600; }
-    .agree.invalid { box-shadow: inset 0 0 0 1.5px var(--error); }
 
     .bottom {
       position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -152,8 +232,7 @@
         <img class="logo" src="logo.png" alt="페이앤오토" />
       </div>
       <h1>고객 조회를 위한<br /> 정보를 입력해 주세요</h1>
-      <p class="desc">입력 정보로 카드 진행 가능 여부를 확인합니다. <br/>
-해당 정보는 조회 후 바로 삭제처리됩니다.</p>
+      <p class="desc">입력하신 정보로 보유 카드의 오토캐시백 및 오토할부 이용 가능 여부를 확인해 드립니다.</p>
 
       <form id="form" novalidate autocomplete="off">
         <div class="field" id="f-name">
@@ -180,15 +259,37 @@
 
         <div class="field" id="f-num2">
           <label for="num2">계좌번호</label>
-          <input id="num2" name="num2" type="text" inputmode="numeric" placeholder="번호를 입력해 주세요" maxlength="30" />
-          <p class="err">계좌번호를 입력해 주세요</p>
+          <div class="acct">
+            <button type="button" class="bank-btn" id="bankBtn">
+              <img id="bankIcon" alt="" hidden />
+              <span id="bankName">은행 선택</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <input id="num2" name="num2" type="text" inputmode="numeric" placeholder="'-' 없이 숫자만" maxlength="20" />
+          </div>
+          <p class="help">페이앤오토 캐시백을 받으실 계좌번호를 입력해 주세요.</p>
+          <p class="err">은행을 선택하고 계좌번호를 입력해 주세요</p>
         </div>
 
-        <label class="agree" id="f-agree">
-          <input type="checkbox" id="agree" />
-          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <span class="agree-text"><b>[필수] 개인정보 수집·이용에 동의합니다</b><br />수집 항목: 이름, 전화번호, 주민번호, 계좌번호 <br/> · 목적: 오토 캐시백·오토 할부 상담 및 진행 가능 여부 확인, 한도·조건 안내 및 고객 응대 </span>
-        </label>
+        <div class="agree-box" id="f-agree">
+          <label class="agree">
+            <input type="checkbox" id="agree" />
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="agree-title">[필수] 개인정보 수집·이용에 동의합니다</span>
+          </label>
+          <dl class="terms">
+            <dt>수집 항목</dt>
+            <dd>이름, 전화번호, 주민등록번호, 은행명, 계좌번호</dd>
+            <dt>수집·이용 목적</dt>
+            <dd>고객이 보유한 카드를 활용한 오토캐시백 및 오토할부 서비스 진행 가능 여부 확인, 카드 특별한도 가능 여부 확인 및 카드사별 캐시백 혜택 및 할부 조건 안내, 차량 결제 진행 지원</dd>
+            <dt>보유 및 이용 기간</dt>
+            <dd><b>수집·이용 목적 달성 시 즉시 파기</b>합니다. 다만 관계 법령에 따라 보존해야 하는 경우에는 해당 법령에서 정한 기간 동안만 보관 후 파기합니다.</dd>
+            <dt>파기 절차 및 방법</dt>
+            <dd>목적이 달성된 개인정보는 지체 없이 파기합니다. 전자적 파일은 복구·재생할 수 없는 기술적 방법으로 영구 삭제하며, 종이 문서는 분쇄하거나 소각합니다.</dd>
+            <dt>동의 거부 권리</dt>
+            <dd>개인정보 수집·이용에 동의하지 않으실 수 있습니다. 다만 동의하지 않으시면 상담 및 조회 서비스를 이용하실 수 없습니다.</dd>
+          </dl>
+        </div>
       </form>
     </section>
 
@@ -201,6 +302,24 @@
 
   <div class="bottom"><button class="btn" id="submit" type="button" disabled>확인</button></div>
   <div class="toast" id="toast"></div>
+
+  <div class="sheet-dim" id="sheetDim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h3 id="sheetTitle">은행을 선택해 주세요</h3>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="bankSearch" type="search" placeholder="은행·증권사 검색" autocomplete="off" />
+    </div>
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab on" data-tab="bank">은행</button>
+      <button type="button" class="tab" data-tab="sec">증권사</button>
+    </div>
+    <div class="sheet-body"><div class="grid" id="bankGrid"></div><p class="empty" id="bankEmpty" hidden>검색 결과가 없어요</p></div>
+  </div>
 
   <script>
     // ▼▼▼ Google Apps Script 웹 앱 배포 후 받은 URL을 여기에 붙여넣으세요 ▼▼▼
@@ -228,18 +347,105 @@
     });
     $("num2").addEventListener("input", (e) => { e.target.value = onlyNum(e.target.value); });
 
+    // ── 은행 선택 ──────────────────────────────
+    const BANKS = {
+      bank: [["NH농협","b01"],["카카오뱅크","b02"],["KB국민","b03"],["토스뱅크","b04"],["신한","b05"],["우리","b06"],["IBK기업","b07"],["하나","b08"],["새마을","b09"],["부산","b10"],["IM뱅크(대구)","b11"],["케이뱅크","b12"],["신협","b13"],["우체국","b14"],["SC제일","b15"],["경남","b16"],["광주","b17"],["수협","b18"],["전북","b19"],["저축은행","b20"],["제주","b21"],["씨티","b22"],["KDB산업","b23"],["산림조합","b24"],["SBI저축은행","b25"],["BOA","b26"],["중국","b27"],["HSBC","b28"],["중국공상","b29"],["도이치","b30"],["JP모건","b31"],["BNP파리바","b32"],["중국건설","b33"]],
+      sec: [["토스증권","s01"],["카카오페이증권","s02"],["미래에셋","s03"],["키움","s04"],["한국투자","s05"],["신한투자","s06"],["삼성증권","s07"],["KB증권","s08"],["NH투자","s09"],["유안타","s10"],["대신","s11"],["IBK투자","s12"],["하나증권","s13"],["한화투자","s14"],["유진투자","s15"],["아이엠증권","s16"],["교보","s17"],["메리츠증권","s18"],["SK","s19"],["LS","s20"],["현대차증권","s21"],["DB금융투자","s22"],["우리투자증권","s23"],["신영","s24"],["다올투자증권","s25"],["케이프투자","s26"],["BNK투자","s27"],["부국","s28"],["상상인증권","s29"]],
+    };
+    // 검색 별칭 (자주 쓰는 다른 이름)
+    const ALIAS = {
+      "NH농협":"농협 nh", "카카오뱅크":"카뱅 kakao", "KB국민":"국민 kb", "토스뱅크":"토스 toss", "신한":"shinhan",
+      "우리":"woori", "IBK기업":"기업 ibk", "하나":"keb 외환 hana", "새마을":"새마을금고 mg", "부산":"bnk busan",
+      "IM뱅크(대구)":"아이엠 대구 dgb im", "케이뱅크":"k뱅크 kbank", "신협":"cu", "우체국":"post epost",
+      "SC제일":"제일 sc 스탠다드차타드", "경남":"bnk", "광주":"kj", "수협":"sh", "전북":"jb", "저축은행":"상호저축",
+      "씨티":"citi 시티", "KDB산업":"산업 kdb", "SBI저축은행":"sbi", "BOA":"뱅크오브아메리카 bankofamerica",
+      "중국":"bank of china", "중국공상":"icbc 공상", "도이치":"deutsche", "JP모건":"제이피모건 jpmorgan",
+      "BNP파리바":"bnp 파리바", "중국건설":"ccb 건설", "토스증권":"토스 toss", "카카오페이증권":"카카오 카페",
+      "미래에셋":"mirae", "키움":"kiwoom", "한국투자":"한투 한국투자증권", "신한투자":"신한 신한투자증권",
+      "삼성증권":"삼성 samsung", "KB증권":"kb 국민", "NH투자":"nh 농협 nh투자증권", "대신":"대신증권",
+      "IBK투자":"ibk 기업", "하나증권":"하나", "한화투자":"한화", "유진투자":"유진", "아이엠증권":"im 아이엠",
+      "교보":"교보증권", "메리츠증권":"메리츠 meritz", "SK":"sk증권", "LS":"ls증권", "현대차증권":"현대",
+      "DB금융투자":"db", "우리투자증권":"우리", "신영":"신영증권", "다올투자증권":"다올 daol", "케이프투자":"케이프 cape",
+      "BNK투자":"bnk", "부국":"부국증권", "상상인증권":"상상인",
+    };
+    const norm = (v) => v.toLowerCase().replace(/\s|은행|증권|투자/g, "");
+    let tab = "bank", picked = null;
+
+    function renderBanks() {
+      const q = norm($("bankSearch").value);
+      const grid = $("bankGrid");
+      grid.innerHTML = "";
+      $("tabs").classList.toggle("hidden", !!q);
+      const groups = q ? [["bank", "은행"], ["sec", "증권사"]] : [[tab, null]];
+      let count = 0;
+      for (const [kind, label] of groups) {
+        const list = BANKS[kind].filter(([n]) => !q || norm(n + " " + (ALIAS[n] || "")).includes(q)
+          || (n + " " + (ALIAS[n] || "")).toLowerCase().includes($("bankSearch").value.trim().toLowerCase()));
+        if (!list.length) continue;
+        if (label) grid.insertAdjacentHTML("beforeend", `<p class="grid-label">${label}</p>`);
+        for (const [n, code] of list) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "bank-item" + (picked && picked.name === n ? " sel" : "");
+          b.innerHTML = `<img src="banks/${code}.png" alt="" loading="lazy" /><span>${n}</span>`;
+          b.addEventListener("click", () => pickBank(n, code));
+          grid.appendChild(b);
+          count++;
+        }
+      }
+      $("bankEmpty").hidden = count > 0;
+    }
+
+    function openSheet() {
+      renderBanks();
+      document.body.classList.add("lock");
+      $("sheetDim").classList.add("show");
+      $("sheet").classList.add("show");
+    }
+    function closeSheet() {
+      document.body.classList.remove("lock");
+      $("sheetDim").classList.remove("show");
+      $("sheet").classList.remove("show");
+      $("bankSearch").blur();
+    }
+    function pickBank(name, code) {
+      picked = { name, code };
+      $("bankName").textContent = name;
+      $("bankIcon").src = `banks/${code}.png`;
+      $("bankIcon").hidden = false;
+      $("bankBtn").classList.add("picked");
+      $("f-num2").classList.remove("invalid");
+      closeSheet();
+      refresh();
+      setTimeout(() => $("num2").focus(), 280);
+    }
+
+    $("bankBtn").addEventListener("click", openSheet);
+    $("sheetClose").addEventListener("click", closeSheet);
+    $("sheetDim").addEventListener("click", closeSheet);
+    $("bankSearch").addEventListener("input", renderBanks);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    $("tabs").addEventListener("click", (e) => {
+      const t = e.target.closest(".tab");
+      if (!t) return;
+      tab = t.dataset.tab;
+      document.querySelectorAll(".tab").forEach((el) => el.classList.toggle("on", el === t));
+      renderBanks();
+      document.querySelector(".sheet-body").scrollTop = 0;
+    });
+
     const rules = {
       "f-name":  () => $("name").value.trim().length > 0,
       "f-phone": () => /^01[016789]\d{7,8}$/.test(onlyNum($("phone").value)),
       "f-num1":  () => /^\d{6}$/.test($("num1a").value) && /^\d{7}$/.test($("num1b").value),
-      "f-num2":  () => $("num2").value.trim().length > 0,
+      "f-num2":  () => !!picked && /^\d{6,20}$/.test($("num2").value),
       "f-agree": () => $("agree").checked,
     };
 
     function refresh() {
       $("submit").disabled = !Object.values(rules).every((fn) => fn());
     }
-    document.querySelectorAll("input").forEach((el) => {
+    document.querySelectorAll("#form input").forEach((el) => {
       el.addEventListener("input", refresh);
       el.addEventListener("change", refresh);
       el.addEventListener("blur", () => {
@@ -277,7 +483,10 @@
         name: $("name").value.trim(),
         phone: $("phone").value,
         num1: `${$("num1a").value}-${$("num1b").value}`,
-        num2: $("num2").value.trim(),
+        bank: picked.name,
+        account: $("num2").value,
+        // 기존 시트의 계좌번호 칸에 은행명까지 같이 들어가도록
+        num2: `${picked.name} ${$("num2").value}`,
       };
 
       try {
